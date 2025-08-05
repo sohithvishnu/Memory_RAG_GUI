@@ -1,4 +1,7 @@
 import requests
+from langchain_ollama import OllamaEmbeddings
+
+embed = OllamaEmbeddings(model="llama3.2")
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 OLLAMA_MODEL = "llama3.2"

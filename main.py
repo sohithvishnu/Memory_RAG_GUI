@@ -102,3 +102,8 @@ def get_conversation(date: str):
 
     with open(filepath, "r", encoding="utf-8") as f:
         return json.load(f)
+
+@app.get("/search")
+def search_persona(query: str, top_k: int = 3):
+    results = search_memory(query, top_k=top_k)
+    return results

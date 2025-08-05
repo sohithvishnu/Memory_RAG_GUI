@@ -3,8 +3,11 @@
 import json
 import os
 from datetime import datetime
+from langchain_ollama import OllamaEmbeddings
 
 MEMORY_FILE = "data/persona_memory.json"
+embed = OllamaEmbeddings(model="llama3.2")
+
 
 def load_memory():
     """Loads the full memory file as a list of memory entries."""
@@ -28,11 +31,16 @@ def add_memory_entries(new_entries, source_file):
     timestamp = datetime.now().isoformat()
 
     for entry in new_entries:
+
+        summary_text = entry.get("summary", "")
+        embedding = embed.embed_query(summary_text)
         memory.append({
             "topic": entry.get("topic", "unknown"),
-            "summary": entry.get("summary", ""),
+            "summary": summary_text,
             "timestamp": timestamp,
-            "source": source_file
+            "source": source_file, 
+            "embedding": embedding
+
         })
 
     save_memory(memory)

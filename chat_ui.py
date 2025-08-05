@@ -44,7 +44,9 @@ elif menu == "🧠 Persona Memory":
     res = requests.get(f"{API_URL}/persona")
     if res.status_code == 200:
         persona = res.json()
-        for mem in persona:
+
+        sorted_persona = sorted(persona, key=lambda x: x["timestamp"], reverse=True)
+        for mem in sorted_persona:
             with st.expander(f"📌 {mem['topic'].title()} — {mem['timestamp']}"):
                 st.markdown(f"**Summary:** {mem['summary']}")
                 st.markdown(f"**Source:** `{mem['source']}`")
@@ -68,3 +70,19 @@ elif menu == "📜 Conversation History":
                     st.markdown(turn['assistant'])
     except Exception as e:
         st.error(f"⚠️ Failed to load conversations: {e}")
+
+elif menu == "🔍 Semantic Search":
+    st.markdown("### 🔍 Semantic Search in Persona Memory")
+
+    query = st.text_input("Enter your search query:")
+    if query:
+        res = requests.get(f"{API_URL}/search", params={"query": query})
+        if res.status_code == 200:
+            results = res.json()
+            for mem in results:
+                with st.expander(f"📌 {mem['topic'].title()} — {mem['timestamp']}"):
+                    st.markdown(f"**Summary:** {mem['summary']}")
+                    st.markdown(f"**Source:** `{mem['source']}`")
+        else:
+            st.error("Failed to fetch search results.")
+
